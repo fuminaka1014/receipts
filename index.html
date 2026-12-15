@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipts — Don't trust the demo. Bring receipts.</title>
+<meta name="description" content="Receipts turns an AI tool's marketing claim into a measured scorecard: claim, test protocol, timed run, verified / missed / corrupted counts, verdict.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🧾 <strong>Receipts</strong></div>
+  <nav>
+    <a href="#gallery">Scorecards</a>
+    <a href="#new">Test a claim</a>
+    <a href="#how">How it works</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Don't trust the demo.<br>Bring receipts.</h1>
+    <p>Every AI tool makes claims. Receipts turns a claim into a measured
+    scorecard: a test protocol, a timed run, and counts of what held up,
+    what was missed, and what was <em>silently corrupted</em>.</p>
+    <a class="cta" href="#new">Test a claim →</a>
+  </section>
+
+  <section id="how" class="how">
+    <ol>
+      <li><strong>Claim</strong> — paste what the tool promises, with its source.</li>
+      <li><strong>Protocol</strong> — get a checklist: fixture, timing, pass/fail, failure modes.</li>
+      <li><strong>Run</strong> — time it, count attempted / correct / missed / corrupted.</li>
+      <li><strong>Verdict</strong> — a shareable scorecard with the headline numbers.</li>
+    </ol>
+  </section>
+
+  <section id="gallery">
+    <div class="section-head">
+      <h2>Scorecards</h2>
+      <div class="gallery-actions">
+        <button id="exportBtn" type="button">Export JSON</button>
+        <label class="import-label">Import JSON
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+    </div>
+    <p class="muted" id="galleryNote"></p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section id="new">
+    <h2>Test a claim</h2>
+    <form id="claimForm">
+      <label>Tool name *
+        <input name="tool" required placeholder="e.g. SuperClean AI">
+      </label>
+      <label>The claim *
+        <textarea name="claim" required rows="2" placeholder="e.g. Cleans 1,000 messy CSV rows in under a minute — zero errors"></textarea>
+      </label>
+      <label>Claim source URL
+        <input name="source" type="url" placeholder="https://…">
+      </label>
+      <label>Category
+        <select name="category">
+          <option>Research / search</option>
+          <option>Data cleaning</option>
+          <option>Coding</option>
+          <option>Writing</option>
+          <option>Image / media</option>
+          <option>Automation / agents</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <button type="submit" class="cta">Generate test protocol</button>
+    </form>
+
+    <div id="workspace" hidden>
+      <h3 id="wsTitle"></h3>
+      <p id="wsClaim" class="muted"></p>
+
+      <h4>1 · Test protocol</h4>
+      <ul id="protocol" class="checklist"></ul>
+
+      <h4>2 · Run recorder</h4>
+      <div class="timer-row">
+        <span id="timer" class="timer">00:00.0</span>
+        <button id="timerStart" type="button">Start</button>
+        <button id="timerStop" type="button" disabled>Stop</button>
+        <button id="timerReset" type="button">Reset</button>
+        <label class="inline">Elapsed (sec)
+          <input id="elapsed" type="number" min="0" step="0.1" value="0">
+        </label>
+      </div>
+      <div class="counts">
+        <label>Attempted <input id="cAttempted" type="number" min="0" value="0"></label>
+        <label>Correct <input id="cCorrect" type="number" min="0" value="0"></label>
+        <label>Missed <input id="cMissed" type="number" min="0" value="0"></label>
+        <label>Silently corrupted <input id="cCorrupted" type="number" min="0" value="0"></label>
+      </div>
+      <label>What it missed / broke (one per line)
+        <textarea id="misses" rows="3" placeholder="e.g. 12 dates silently day/month-swapped"></textarea>
+      </label>
+      <label>Evidence links (one per line)
+        <textarea id="evidence" rows="2" placeholder="https://…"></textarea>
+      </label>
+      <label>Notes
+        <textarea id="notes" rows="2"></textarea>
+      </label>
+      <label>Verdict
+        <select id="verdict">
+          <option value="auto">Auto (from counts)</option>
+          <option>Holds up</option>
+          <option>Partly</option>
+          <option>Doesn't hold up</option>
+        </select>
+      </label>
+      <p class="muted" id="autoVerdictNote"></p>
+      <button id="saveCard" type="button" class="cta">Save scorecard</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Receipts — measured scorecards for AI tool claims. Your data stays in
+  your browser (local storage); export JSON to share or back up.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
