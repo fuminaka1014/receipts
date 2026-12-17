@@ -61,8 +61,9 @@
       <label>Claim source URL
         <input name="source" type="url" placeholder="https://…">
       </label>
-      <label>Category
-        <select name="category">
+      <label>Category *
+        <select name="category" required>
+          <option value="" disabled selected>Choose a category — protocol steps are tailored to it</option>
           <option>Research / search</option>
           <option>Data cleaning</option>
           <option>Coding</option>
@@ -80,6 +81,12 @@
       <p id="wsClaim" class="muted"></p>
 
       <h4>1 · Test protocol</h4>
+      <div class="protocol-actions">
+        <button id="copyProtocol" type="button">Copy protocol</button>
+        <button id="downloadProtocol" type="button">Download protocol (.md)</button>
+        <span id="protocolProgress" class="muted"></span>
+      </div>
+      <p class="muted">Tick each step off as you run it — progress is recorded on the scorecard.</p>
       <ul id="protocol" class="checklist"></ul>
 
       <h4>2 · Run recorder</h4>

@@ -172,6 +172,8 @@ function renderCards() {
       ${c.misses && c.misses.length
         ? `<strong>What it missed / broke</strong><ul>${c.misses.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
       ${c.notes ? `<p>${esc(c.notes)}</p>` : ''}
+      ${c.protocolProgress && c.protocolProgress.total
+        ? `<p class="meta">Protocol: ${c.protocolProgress.done}/${c.protocolProgress.total} steps done</p>` : ''}
       <p class="meta">${esc(c.category || '')}${c.createdAt ? ' · ' + esc(c.createdAt) : ''}${c.seed ? ' · seed test' : ''}
         ${c.source ? ` · <a href="${esc(c.source)}" target="_blank" rel="noopener">source</a>` : ''}
         ${(c.evidence || []).map((e) => ` · <a href="${esc(e)}" target="_blank" rel="noopener">evidence</a>`).join('')}
@@ -199,6 +201,29 @@ function renderCards() {
 
 /* ---------- claim form + workspace ---------- */
 let draft = null;
+let protocolSteps = [];
+function protocolText() {
+  const done = [...document.querySelectorAll('#protocol input[type=checkbox]')]
+    .map((b) => b.checked);
+  const lines = [
+    `# Receipts test protocol — ${draft ? draft.tool : ''}`,
+    draft ? `Claim: "${draft.claim}"` : '',
+    draft && draft.category ? `Category: ${draft.category}` : '',
+    '',
+    ...protocolSteps.map((s, i) => `- [${done[i] ? 'x' : ' '}] ${s}`),
+    '',
+    'Record: attempted / correct / missed / silently corrupted, elapsed time, evidence links.',
+    "Don't trust the demo. Bring receipts.",
+  ];
+  return lines.filter((l, i) => l !== '' || i > 2).join('\n');
+}
+function updateProtocolProgress() {
+  const boxes = [...document.querySelectorAll('#protocol input[type=checkbox]')];
+  const done = boxes.filter((b) => b.checked).length;
+  $('#protocolProgress').textContent =
+    boxes.length ? `${done}/${boxes.length} steps done` : '';
+  return { done, total: boxes.length };
+}
 $('#claimForm').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const f = new FormData(ev.target);
@@ -209,13 +234,33 @@ $('#claimForm').addEventListener('submit', (ev) => {
     category: f.get('category'),
   };
   $('#wsTitle').textContent = `Testing: ${draft.tool}`;
-  $('#wsClaim').textContent = `"${draft.claim}"`;
-  $('#protocol').innerHTML = generateProtocol(draft.tool, draft.claim, draft.category)
+  $('#wsClaim').textContent = `"${draft.claim}" (${draft.category})`;
+  protocolSteps = generateProtocol(draft.tool, draft.claim, draft.category);
+  $('#protocol').innerHTML = protocolSteps
     .map((step) => `<li><label><input type="checkbox"> <span>${esc(step)}</span></label></li>`)
     .join('');
+  document.querySelectorAll('#protocol input[type=checkbox]')
+    .forEach((b) => b.addEventListener('change', updateProtocolProgress));
+  updateProtocolProgress();
   $('#workspace').hidden = false;
   updateAutoNote();
   $('#workspace').scrollIntoView({ behavior: 'smooth' });
+});
+
+$('#copyProtocol').addEventListener('click', async (ev) => {
+  try {
+    await navigator.clipboard.writeText(protocolText());
+    ev.target.textContent = 'Copied ✓';
+  } catch (e) { prompt('Copy this:', protocolText()); }
+  setTimeout(() => { ev.target.textContent = 'Copy protocol'; }, 1600);
+});
+$('#downloadProtocol').addEventListener('click', () => {
+  const blob = new Blob([protocolText()], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'receipts-protocol.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
 });
 
 /* ---------- timer ---------- */
@@ -273,6 +318,8 @@ $('#saveCard').addEventListener('click', () => {
     misses: $('#misses').value.split('\n').map((s) => s.trim()).filter(Boolean),
     evidence: $('#evidence').value.split('\n').map((s) => s.trim()).filter(Boolean),
     notes: $('#notes').value.trim(),
+    protocol: protocolSteps.slice(),
+    protocolProgress: updateProtocolProgress(),
     verdict: chosen === 'auto' ? autoVerdict(counts) : chosen,
     createdAt: new Date().toISOString().slice(0, 10),
   };
